@@ -3,7 +3,7 @@
 
 Name:               fcoe-utils
 Version:            1.0.29
-Release:            2%{?dist}
+Release:            6%{?dist}
 Summary:            Fibre Channel over Ethernet utilities
 Group:              Applications/System
 License:            GPLv2
@@ -19,6 +19,8 @@ Patch1:             fcoe-utils-1.0.29-make.patch
 Patch2:             fcoe-utils-1.0.18-help.patch
 Patch3:             fcoe-utils-1.0.28-format-strings.patch
 Patch4:             fcoe-utils-1.0.28-systemd-doc.patch
+# rhbz#1049018
+Patch5:             fcoe-utils-1.0.29-recv_loop-break.patch
 BuildRequires:      autoconf
 BuildRequires:      automake
 BuildRequires:      libhbaapi-devel >= 2.2-12
@@ -46,6 +48,7 @@ cp -v %{SOURCE1} quickstart.txt
 %patch2 -p1 -b .help
 %patch3 -p1 -b .format-strings
 %patch4 -p1 -b .systemd-doc
+%patch5 -p1 -b .recv-loop
 
 %build
 ./bootstrap.sh
@@ -66,6 +69,11 @@ for file in \
 done
 # We supply our own config for fcoe.service
 rm -f %{buildroot}/%{_sysconfdir}/fcoe/config
+%ifarch s390x
+# bnx2fc is not available on s390x (#1056371)
+sed -i -e 's/SUPPORTED_DRIVERS="libfc fcoe bnx2fc"/SUPPORTED_DRIVERS="libfc fcoe"/' \
+    %{buildroot}/%{_sysconfdir}/sysconfig/fcoe
+%endif
 
 %post
 %systemd_post fcoe.service
@@ -88,6 +96,20 @@ rm -f %{buildroot}/%{_sysconfdir}/fcoe/config
 %{_libexecdir}/fcoe/
 
 %changelog
+* Mon Mar 10 2014 Petr Šabata <contyk@redhat.com> - 1.0.29-6
+- Break out of recv_loop() (#1049018)
+
+* Thu Mar 06 2014 Petr Šabata <contyk@redhat.com> - 1.0.29-5
+- Don't build on s390x again (#1073060)
+- Drop bnx2fc from SUPPORTED_DRIVERS on s390x, for future (#1056371)
+- Update fcoemon(8) with more systemd changes (#1049162)
+
+* Fri Jan 17 2014 Petr Šabata <contyk@redhat.com> - 1.0.29-4
+- Build on s390x again (#1052999)
+
+* Fri Dec 27 2013 Daniel Mach <dmach@redhat.com> - 1.0.29-3
+- Mass rebuild 2013-12-27
+
 * Thu Nov 07 2013 Petr Šabata <contyk@redhat.com> - 1.0.29-2
 - Bug #1024124:
 - Don't install the old configuration file alongside the new one

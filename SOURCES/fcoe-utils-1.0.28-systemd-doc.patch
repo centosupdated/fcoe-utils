@@ -23,3 +23,16 @@ index ec15197..09ee5a2 100644
  
  VLAN NAMING CONVENTIONS
  -----------------------
+diff --git a/doc/fcoemon.8 b/doc/fcoemon.8
+index e9a045b..8e1a1dd 100644
+--- a/doc/fcoemon.8
++++ b/doc/fcoemon.8
+@@ -323,7 +323,7 @@ Once these configuration steps have been performed, use \fBfcoeadm\fR to query t
+ .SH "FILES"
+ .SS "/etc/fcoe/config"
+ .sp
+-This is the primary configuration file for the \fBfcoe\fR system service\&. The default options in this file are: \fBDEBUG="no"\fR and \fBUSE_SYSLOG="yes"\fR\&. The former is used to enable debugging messages from the fcoe service script and \fBfcoemon\fR (via the \fB\-\-debug\fR option)\&. The latter is to indicate if the log messages are to be output to the system log (via the \fB\-\-syslog\fR option)\&. \fBSUPPORTED_DRIVERS\fR is the list of drivers to automatically load during fcoe service start\&. Any changes to this file will require a restart of the \fBfcoe\fR service\&.
++This is the primary configuration file for the \fBfcoe\fR system service\&. \fBFCOEMON_OPTS\fR are the options we pass to \fBfcoemon\fR and \fBSUPPORTED_DRIVERS\fR is the list of drivers to automatically load during fcoe service start\&. Any changes to this file will require a restart of the \fBfcoe\fR service\&.
+ .SS "/etc/fcoe/cfg\-<ifname>"
+ .sp
+ These files are read by \fBfcoemon\fR on initialization\&. They are used to indicate which Ethernet or VLAN interfaces should have FCoE instances created\&. The option values in this file normally are: \fBFCOE_ENABLE="yes"\fR, \fBDCB_REQUIRED="yes"\fR, and \fBAUTO_VLAN="yes"\fR, though if the variable values are omitted, they default to "no"\&.
