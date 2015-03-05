@@ -3,7 +3,7 @@
 
 Name:               fcoe-utils
 Version:            1.0.29
-Release:            6%{?dist}
+Release:            9%{?dist}
 Summary:            Fibre Channel over Ethernet utilities
 Group:              Applications/System
 License:            GPLv2
@@ -14,22 +14,19 @@ Source1:            quickstart.txt
 Source2:            fcoe.service
 Source3:            fcoe.config
 ExcludeArch:        ppc s390 s390x
-# Generic Fedora patches
-Patch1:             fcoe-utils-1.0.29-make.patch
-Patch2:             fcoe-utils-1.0.18-help.patch
-Patch3:             fcoe-utils-1.0.28-format-strings.patch
-Patch4:             fcoe-utils-1.0.28-systemd-doc.patch
-# rhbz#1049018
-Patch5:             fcoe-utils-1.0.29-recv_loop-break.patch
+Patch1:             fcoe-utils-1.0.29-29-g9267509.patch
+Patch2:             fcoe-utils-1.0.29-pass-flags-to-fcoemon-to-enable-vn2vn-mode.patch
+Patch3:             0001-fipvlan-allow-fcf-lookup-without-MAC.patch
+Patch4:             0002-fipvlan-segfault-return-after-vlan-create-in-create_.patch
 BuildRequires:      autoconf
 BuildRequires:      automake
-BuildRequires:      libhbaapi-devel >= 2.2-12
-BuildRequires:      libhbalinux-devel >= 1.0.13
+BuildRequires:      libhbaapi-devel >= 2.2.9-6
+BuildRequires:      libhbalinux-devel >= 1.0.16-4
 BuildRequires:      libtool
 BuildRequires:      lldpad-devel >= 0.9.43
 BuildRequires:      systemd
 Requires:           lldpad >= 0.9.43
-Requires:           libhbalinux >= 1.0.13
+Requires:           libhbalinux >= 1.0.16-4
 Requires:           iproute
 Requires:           device-mapper-multipath
 Requires(post):     systemd
@@ -44,11 +41,10 @@ fcoemon - service to configure DCB Ethernet QOS filters, works with lldpad
 %prep
 %setup -q
 cp -v %{SOURCE1} quickstart.txt
-%patch1 -p1 -b .make
-%patch2 -p1 -b .help
-%patch3 -p1 -b .format-strings
-%patch4 -p1 -b .systemd-doc
-%patch5 -p1 -b .recv-loop
+%patch1 -p1 -b .v1_0_29-29
+%patch2 -p1 -b .vn2vn
+%patch3 -p1 -b .lookup_fcf
+%patch4 -p1 -b .create_and_start_vlan
 
 %build
 ./bootstrap.sh
@@ -59,6 +55,7 @@ make %{?_smp_mflags}
 make install DESTDIR=%{buildroot}
 rm -rf %{buildroot}/etc/init.d
 mkdir -p %{buildroot}%{_sysconfdir}/sysconfig %{buildroot}%{_unitdir}
+rm -f %{buildroot}%{_unitdir}/*
 install -m 644 %{SOURCE2} %{buildroot}%{_unitdir}
 install -m 644 %{SOURCE3} %{buildroot}%{_sysconfdir}/sysconfig/fcoe
 mkdir -p %{buildroot}%{_libexecdir}/fcoe
@@ -96,6 +93,15 @@ sed -i -e 's/SUPPORTED_DRIVERS="libfc fcoe bnx2fc"/SUPPORTED_DRIVERS="libfc fcoe
 %{_libexecdir}/fcoe/
 
 %changelog
+* Wed Jan 21 2015 Chris Leech <cleech@redhat.com> - 1.0.29-9
+- 1184386 fix segfault on fipvlan create
+
+* Mon Oct 27 2014 Chris Leech <cleech@redhat.com> - 1.0.29-8
+- 1049200 fix fcoeadm VN2VN mode create
+
+* Fri Oct 03 2014 Chris Leech <cleech@redhat.com> - 1.0.29-7
+- 1087095 update to upstream v1.0.29-29-g9267509
+
 * Mon Mar 10 2014 Petr Šabata <contyk@redhat.com> - 1.0.29-6
 - Break out of recv_loop() (#1049018)
 
