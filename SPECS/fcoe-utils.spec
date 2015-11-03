@@ -3,7 +3,7 @@
 
 Name:               fcoe-utils
 Version:            1.0.29
-Release:            9%{?dist}
+Release:            9.1%{?dist}
 Summary:            Fibre Channel over Ethernet utilities
 Group:              Applications/System
 License:            GPLv2
@@ -18,6 +18,11 @@ Patch1:             fcoe-utils-1.0.29-29-g9267509.patch
 Patch2:             fcoe-utils-1.0.29-pass-flags-to-fcoemon-to-enable-vn2vn-mode.patch
 Patch3:             0001-fipvlan-allow-fcf-lookup-without-MAC.patch
 Patch4:             0002-fipvlan-segfault-return-after-vlan-create-in-create_.patch
+Patch5:             fcoe-utils-v1.0.29-34-fipvlan-Start-FCoE-on-existing-VLAN.patch
+Patch6:             fcoe-utils-v1.0.29-36-fipvlan-fix-broken-fcoe-start-using-fipvlan.patch
+Patch7:             fcoe-utils-v1.0.29-37-fipvlan-do-fipvlan-only-on-specified-interface.patch
+Patch8:             fcoe-utils-v1.0.30-3-sanmac-isn-t-required.patch
+
 BuildRequires:      autoconf
 BuildRequires:      automake
 BuildRequires:      libhbaapi-devel >= 2.2.9-6
@@ -45,6 +50,10 @@ cp -v %{SOURCE1} quickstart.txt
 %patch2 -p1 -b .vn2vn
 %patch3 -p1 -b .lookup_fcf
 %patch4 -p1 -b .create_and_start_vlan
+%patch5 -p1
+%patch6 -p1
+%patch7 -p1
+%patch8 -p1
 
 %build
 ./bootstrap.sh
@@ -93,6 +102,9 @@ sed -i -e 's/SUPPORTED_DRIVERS="libfc fcoe bnx2fc"/SUPPORTED_DRIVERS="libfc fcoe
 %{_libexecdir}/fcoe/
 
 %changelog
+* Tue Sep 08 2015 Chris Leech <cleech@redhat.com> - 1.0.29-9.1
+- 1259565 fipvlan fixes
+
 * Wed Jan 21 2015 Chris Leech <cleech@redhat.com> - 1.0.29-9
 - 1184386 fix segfault on fipvlan create
 
