@@ -1,9 +1,11 @@
 # https://fedoraproject.org/wiki/Packaging:Guidelines#Compiler_flags
 %define _hardened_build 1
 
+%global checkout 91c0c8c
+
 Name:               fcoe-utils
-Version:            1.0.29
-Release:            9.1%{?dist}
+Version:            1.0.30
+Release:            3.git%{checkout}%{?dist}
 Summary:            Fibre Channel over Ethernet utilities
 Group:              Applications/System
 License:            GPLv2
@@ -13,20 +15,15 @@ Source0:            %{name}-%{version}.tar.gz
 Source1:            quickstart.txt
 Source2:            fcoe.service
 Source3:            fcoe.config
-ExcludeArch:        ppc s390 s390x
-Patch1:             fcoe-utils-1.0.29-29-g9267509.patch
-Patch2:             fcoe-utils-1.0.29-pass-flags-to-fcoemon-to-enable-vn2vn-mode.patch
-Patch3:             0001-fipvlan-allow-fcf-lookup-without-MAC.patch
-Patch4:             0002-fipvlan-segfault-return-after-vlan-create-in-create_.patch
-Patch5:             fcoe-utils-v1.0.29-34-fipvlan-Start-FCoE-on-existing-VLAN.patch
-Patch6:             fcoe-utils-v1.0.29-36-fipvlan-fix-broken-fcoe-start-using-fipvlan.patch
-Patch7:             fcoe-utils-v1.0.29-37-fipvlan-do-fipvlan-only-on-specified-interface.patch
-Patch8:             fcoe-utils-v1.0.30-3-sanmac-isn-t-required.patch
-
+ExcludeArch:        ppc s390
+Patch1:             fcoe-utils-v1.0.30-1-fcoemon-Rework-daemonizing-and-error-handling.patch
+Patch2:             fcoe-utils-v1.0.30-2-fcoemon-fix-IEEE-state-machine.patch
+Patch3:             fcoe-utils-v1.0.30-3-sanmac-isn-t-required.patch
+Patch4:             fcoe-utils-v1.0.30-fcoeadm-fix-display-when-some-netdevs-don-t-have-ser.patch
 BuildRequires:      autoconf
 BuildRequires:      automake
 BuildRequires:      libhbaapi-devel >= 2.2.9-6
-BuildRequires:      libhbalinux-devel >= 1.0.16-4
+BuildRequires:      libhbalinux-devel >= 1.0.17-1
 BuildRequires:      libtool
 BuildRequires:      lldpad-devel >= 0.9.43
 BuildRequires:      systemd
@@ -44,16 +41,9 @@ fcoeadm - command line tool for configuring FCoE interfaces
 fcoemon - service to configure DCB Ethernet QOS filters, works with lldpad
 
 %prep
-%setup -q
+%autosetup -p1
+
 cp -v %{SOURCE1} quickstart.txt
-%patch1 -p1 -b .v1_0_29-29
-%patch2 -p1 -b .vn2vn
-%patch3 -p1 -b .lookup_fcf
-%patch4 -p1 -b .create_and_start_vlan
-%patch5 -p1
-%patch6 -p1
-%patch7 -p1
-%patch8 -p1
 
 %build
 ./bootstrap.sh
@@ -102,8 +92,14 @@ sed -i -e 's/SUPPORTED_DRIVERS="libfc fcoe bnx2fc"/SUPPORTED_DRIVERS="libfc fcoe
 %{_libexecdir}/fcoe/
 
 %changelog
-* Tue Sep 08 2015 Chris Leech <cleech@redhat.com> - 1.0.29-9.1
-- 1259565 fipvlan fixes
+* Mon Jul 06 2015 Chris Leech <cleech@redhat.com> - 1.0.30-3.git%{?dist}
+- 1056367 remove s390x from ExcludeArch
+
+* Mon Jul 06 2015 Chris Leech <cleech@redhat.com> - 1.0.30-2.git91c0c8c
+- 1056367 fix display when libhbalinux includes hosts without a serial number
+
+* Thu Jun 18 2015 Chris Leech <cleech@redhat.com> - 1.0.30-1.git91c0c8c
+- 1175802 rebase to upstream v1.0.30-2-g91c0c8c
 
 * Wed Jan 21 2015 Chris Leech <cleech@redhat.com> - 1.0.29-9
 - 1184386 fix segfault on fipvlan create
