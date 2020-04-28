@@ -5,7 +5,7 @@
 
 Name:               fcoe-utils
 Version:            1.0.32
-Release:            6%{?dist}
+Release:            7%{?dist}
 Summary:            Fibre Channel over Ethernet utilities
 Group:              Applications/System
 License:            GPLv2
@@ -20,6 +20,7 @@ Patch0:             fcoe-utils-gcc7-fmt-truc-err.patch
 Patch1:             fcoe-utils-gcc8-fmt-truc-err.patch
 Patch2:             fcoe-utils-v1.0.32-1-fcoe-utils-Fix-get_ctlr_num-for-large-ctlr_-indices.patch
 Patch3:             fcoe-utils-set-default-DCB_REQUIRED-to-no.patch
+Patch4:             0001-fcoemon-netlink-buffer-resize-fix.patch
 BuildRequires:      autoconf
 BuildRequires:      automake
 BuildRequires:      libpciaccess-devel
@@ -84,6 +85,9 @@ rm -f %{buildroot}/%{_sysconfdir}/fcoe/config
 %{_libexecdir}/fcoe/
 
 %changelog
+* Fri Dec 06 2019 Chris Leech <cleech@redhat.com> - 1.0.32-7
+- 1776492 fcoemon: fix ignored devices from recv buffer resize bug
+
 * Tue Aug 07 2018 Chris Leech <cleech@redhat.com> - 1.0.32-6
 - remove fcoe from SUPPORTED_DRIVERS in /etc/sysconfig/fcoe
 - add qedf to SUPPORTED_DRIVERS in /etc/sysconf/fcoe
