@@ -7,7 +7,7 @@
 
 Name:               fcoe-utils
 Version:            1.0.33
-Release:            1.git%{shortcommit0}%{?dist}
+Release:            2.git%{shortcommit0}%{?dist}
 Summary:            Fibre Channel over Ethernet utilities
 Group:              Applications/System
 License:            GPLv2
@@ -18,6 +18,7 @@ Source2:            fcoe.service
 Source3:            fcoe.config
 ExcludeArch:        ppc s390
 Patch0:             fcoe-utils-set-default-DCB_REQUIRED-to-no.patch
+Patch1:             0001-Revert-fcoemon-Correctly-handle-options-in-the-servi.patch
 BuildRequires:      autoconf
 BuildRequires:      automake
 BuildRequires:      libpciaccess-devel
@@ -82,6 +83,9 @@ rm -f %{buildroot}/%{_sysconfdir}/fcoe/config
 %{_libexecdir}/fcoe/
 
 %changelog
+* Mon Jan 18 2021 Chris Leech <cleech@redhat.com> - 1.0.33-2.git848bcc6
+- 1897503 revert breaking upstream change to command line options
+
 * Tue Nov 03 2020 Chris Leech <cleech@redhat.com> - 1.0.33-1.git848bcc6
 - 1889536 add back default change of DCB_REQUIRED="no" for RHEL 8
 
