@@ -1,26 +1,24 @@
 # https://fedoraproject.org/wiki/Packaging:Guidelines#Compiler_flags
 %global _hardened_build 1
 
-%global checkout f5cbb9a
+# v1.0.33-9-g848bcc6ba8c
+%global commit0      848bcc6ba8cda1f344663b4e73f1bc4857bcb4e3
+%global shortcommit0 %(c=%{commit0}; echo ${c:0:7})
 
 Name:               fcoe-utils
-Version:            1.0.32
-Release:            7%{?dist}
+Version:            1.0.33
+Release:            2.git%{shortcommit0}%{?dist}
 Summary:            Fibre Channel over Ethernet utilities
 Group:              Applications/System
 License:            GPLv2
 URL:                http://www.open-fcoe.org
-# git://open-fcoe.org/fcoe/fcoe-utils.git
-Source0:            https://github.com/morbidrsa/fcoe-utils/archive/v%{version}.tar.gz#/%{name}-%{version}.tar.gz
+Source0:            https://github.com/openSUSE/fcoe-utils/archive/%{commit0}.tar.gz#/%{name}-%{version}-%{shortcommit0}.tar.gz
 Source1:            quickstart.txt
 Source2:            fcoe.service
 Source3:            fcoe.config
 ExcludeArch:        ppc s390
-Patch0:             fcoe-utils-gcc7-fmt-truc-err.patch
-Patch1:             fcoe-utils-gcc8-fmt-truc-err.patch
-Patch2:             fcoe-utils-v1.0.32-1-fcoe-utils-Fix-get_ctlr_num-for-large-ctlr_-indices.patch
-Patch3:             fcoe-utils-set-default-DCB_REQUIRED-to-no.patch
-Patch4:             0001-fcoemon-netlink-buffer-resize-fix.patch
+Patch0:             fcoe-utils-set-default-DCB_REQUIRED-to-no.patch
+Patch1:             0001-Revert-fcoemon-Correctly-handle-options-in-the-servi.patch
 BuildRequires:      autoconf
 BuildRequires:      automake
 BuildRequires:      libpciaccess-devel
@@ -40,7 +38,7 @@ fcoeadm - command line tool for configuring FCoE interfaces
 fcoemon - service to configure DCB Ethernet QOS filters, works with lldpad
 
 %prep
-%autosetup -p1
+%autosetup -p1 -n fcoe-utils-%{commit0}
 cp -v %{SOURCE1} quickstart.txt
 
 %build
@@ -81,10 +79,19 @@ rm -f %{buildroot}/%{_sysconfdir}/fcoe/config
 %{_sysconfdir}/fcoe/
 %config(noreplace) %{_sysconfdir}/fcoe/cfg-ethx
 %config(noreplace) %{_sysconfdir}/sysconfig/fcoe
-%{_sysconfdir}/bash_completion.d/*
+%{_datadir}/bash-completion/completions/*
 %{_libexecdir}/fcoe/
 
 %changelog
+* Mon Jan 18 2021 Chris Leech <cleech@redhat.com> - 1.0.33-2.git848bcc6
+- 1897503 revert breaking upstream change to command line options
+
+* Tue Nov 03 2020 Chris Leech <cleech@redhat.com> - 1.0.33-1.git848bcc6
+- 1889536 add back default change of DCB_REQUIRED="no" for RHEL 8
+
+* Tue Nov 03 2020 Chris Leech <cleech@redhat.com> - 1.0.33-0.git848bcc6
+- 1889536 new version
+
 * Fri Dec 06 2019 Chris Leech <cleech@redhat.com> - 1.0.32-7
 - 1776492 fcoemon: fix ignored devices from recv buffer resize bug
 
