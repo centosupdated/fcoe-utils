@@ -7,7 +7,7 @@
 
 Name:               fcoe-utils
 Version:            1.0.33
-Release:            3.git%{shortcommit0}%{?dist}
+Release:            4.git%{shortcommit0}%{?dist}
 Summary:            Fibre Channel over Ethernet utilities
 Group:              Applications/System
 License:            GPLv2
@@ -88,6 +88,9 @@ rm -f %{buildroot}/%{_sysconfdir}/fcoe/config
 %{_libexecdir}/fcoe/
 
 %changelog
+* Thu Jun 10 2021 Chris Leech <cleech@redhat.com> - 1.0.33-4.git848bcc6
+- rebuilt for 8.5
+
 * Tue Mar 23 2021 Chris Leech <cleech@redhat.com> - 1.0.33-3.git848bcc6
 - 1918561 regression in fipvlan VLAN name generation and fcoeadm commands
 
